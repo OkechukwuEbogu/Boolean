@@ -84,7 +84,7 @@ My Trips tab:  My Trips  ->  Trip Setup
 
 Notes:
 
-- The OpenTripMap free tier has a daily request limit. The app debounces search input and reuses results already loaded in state to stay within it.
+- The OpenTripMap free tier is rate limited (the API reports 10 requests per window in its `X-RateLimit` headers) and has a daily request cap. The app debounces search input and reuses results already loaded in state to stay within it.
 - Open-Meteo forecasts cover roughly the next two weeks, so trip days beyond that show "forecast not available yet."
 - Quick-start Alberta destinations (Banff, Jasper, Calgary) show a short curated list of places. Cities found through search load their places from OpenTripMap.
 
@@ -142,7 +142,7 @@ cp .env.example .env
 Then edit `.env`:
 
 ```
-EXPO_PUBLIC_OPENTRIPMAP_KEY=your_key_here
+EXPO_PUBLIC_OPENTRIPMAP_API_KEY=your_key_here
 ```
 
 > `.env` is listed in `.gitignore` and must **not** be committed. Variables that start with `EXPO_PUBLIC_` are included in the app bundle, which is fine for a class project but not for a production secret.
