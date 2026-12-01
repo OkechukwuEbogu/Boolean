@@ -4,7 +4,6 @@ import { Ionicons } from '@expo/vector-icons';
 
 import { colors, spacing, typography } from '../theme';
 
-// Friendly message for empty lists, e.g. "No trips yet".
 export default function EmptyState({ icon = 'map-outline', title, message }) {
   return (
     <View style={styles.container}>

@@ -7,7 +7,6 @@ import BackLink from '../components/BackLink';
 import EmptyState from '../components/EmptyState';
 import { colors, typography } from '../theme';
 
-// Placeholder: day tabs and scheduled stops come in issues #17 and #18.
 export default function ItineraryScreen({ navigation, route }) {
   const tripName = route.params?.tripName ?? 'Trip';
 

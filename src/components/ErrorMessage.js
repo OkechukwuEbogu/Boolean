@@ -4,7 +4,6 @@ import { Ionicons } from '@expo/vector-icons';
 
 import { colors, fonts, radius, spacing, typography } from '../theme';
 
-// Error box with an optional "Try again" button (shown when onRetry is passed).
 export default function ErrorMessage({ message = 'Something went wrong.', onRetry }) {
   return (
     <View style={styles.container}>

@@ -6,7 +6,6 @@ import Header from '../components/Header';
 import BackLink from '../components/BackLink';
 import { colors, spacing, typography } from '../theme';
 
-// Placeholder: live place data comes in issue #11.
 export default function PlaceDetailScreen({ navigation, route }) {
   const placeName = route.params?.placeName ?? 'Unknown place';
 

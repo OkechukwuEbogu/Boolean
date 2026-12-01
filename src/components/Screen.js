@@ -4,8 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { colors, spacing } from '../theme';
 
-// Page wrapper: safe area at the top, app background, and side padding.
-// Pass scroll={false} for screens that use their own FlatList.
+// Use scroll={false} on screens with their own FlatList
 export default function Screen({ children, scroll = true, style }) {
   const Body = scroll ? ScrollView : View;
   const bodyProps = scroll

@@ -7,7 +7,6 @@ import BackLink from '../components/BackLink';
 import PrimaryButton from '../components/PrimaryButton';
 import { colors, spacing, typography } from '../theme';
 
-// Placeholder: the form with date pickers comes in issue #15.
 export default function TripSetupScreen({ navigation }) {
   return (
     <Screen>

@@ -7,7 +7,6 @@ import PrimaryButton from '../components/PrimaryButton';
 import EmptyState from '../components/EmptyState';
 import { colors, spacing, typography } from '../theme';
 
-// Placeholder: the trip list comes in issue #14.
 export default function TripsScreen({ navigation }) {
   return (
     <Screen>

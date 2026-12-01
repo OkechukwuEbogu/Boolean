@@ -17,7 +17,7 @@ export default function TabNavigator() {
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
-        // Each screen draws its own Header component, so the tab header is hidden.
+        // Screens use our own Header
         headerShown: false,
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.textMuted,

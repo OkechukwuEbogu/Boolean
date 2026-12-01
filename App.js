@@ -10,6 +10,7 @@ import {
 import { DMSans_400Regular, DMSans_500Medium, DMSans_700Bold } from '@expo-google-fonts/dm-sans';
 
 import TabNavigator from './src/navigation/TabNavigator';
+import { TripProvider } from './src/context/TripContext';
 
 export default function App() {
   const [fontsLoaded] = useFonts({
@@ -20,17 +21,19 @@ export default function App() {
     DMSans_700Bold,
   });
 
-  // Wait for the fonts so the first screen doesn't flash with system fonts.
+  // Avoid a flash of system fonts
   if (!fontsLoaded) {
     return null;
   }
 
   return (
     <SafeAreaProvider>
-      <NavigationContainer>
-        <StatusBar style="dark" />
-        <TabNavigator />
-      </NavigationContainer>
+      <TripProvider>
+        <NavigationContainer>
+          <StatusBar style="dark" />
+          <TabNavigator />
+        </NavigationContainer>
+      </TripProvider>
     </SafeAreaProvider>
   );
 }

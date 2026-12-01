@@ -4,7 +4,6 @@ import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 
 import { colors, fonts, spacing } from '../theme';
 
-// App bar shown at the top of every screen: logo, app name, and an optional "+" action.
 export default function Header({ title = 'Trip Planner', onActionPress }) {
   return (
     <View style={styles.container}>

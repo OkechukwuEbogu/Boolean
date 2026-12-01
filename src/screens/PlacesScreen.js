@@ -7,7 +7,6 @@ import BackLink from '../components/BackLink';
 import PrimaryButton from '../components/PrimaryButton';
 import { colors, spacing, typography } from '../theme';
 
-// Placeholder: the real list, filters and weather chip come in issues #9, #10 and #12.
 export default function PlacesScreen({ navigation, route }) {
   const destination = route.params?.destination ?? 'Unknown';
 

@@ -4,7 +4,6 @@ import { Ionicons } from '@expo/vector-icons';
 
 import { colors, fonts, radius, spacing } from '../theme';
 
-// Search input with a search icon on the left and an optional location button on the right.
 export default function SearchBar({
   value,
   onChangeText,

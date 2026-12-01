@@ -4,7 +4,6 @@ import { Ionicons } from '@expo/vector-icons';
 
 import { colors, fonts, radius, spacing } from '../theme';
 
-// Full-width red button, e.g. "+ Plan a new trip".
 export default function PrimaryButton({ title, icon, onPress, style }) {
   return (
     <Pressable

@@ -7,7 +7,6 @@ import SearchBar from '../components/SearchBar';
 import PrimaryButton from '../components/PrimaryButton';
 import { colors, fonts, spacing, typography } from '../theme';
 
-// Placeholder: destination cards and autosuggest come in later issues.
 export default function HomeScreen({ navigation }) {
   const [search, setSearch] = useState('');
 

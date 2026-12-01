@@ -3,7 +3,6 @@ import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
 import { colors, spacing, typography } from '../theme';
 
-// Spinner with a short message, shown while data is loading.
 export default function LoadingView({ message = 'Loading...' }) {
   return (
     <View style={styles.container}>

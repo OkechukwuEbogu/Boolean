@@ -4,7 +4,6 @@ import { Ionicons } from '@expo/vector-icons';
 
 import { colors, fonts, spacing } from '../theme';
 
-// "← Explore" style link that goes back one screen.
 export default function BackLink({ label, onPress }) {
   return (
     <Pressable style={styles.container} onPress={onPress} hitSlop={8}>
