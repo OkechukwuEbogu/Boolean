@@ -5,10 +5,12 @@ import Screen from '../components/Screen';
 import Header from '../components/Header';
 import BackLink from '../components/BackLink';
 import EmptyState from '../components/EmptyState';
+import useTrips from '../hooks/useTrips';
 import { colors, typography } from '../theme';
 
 export default function ItineraryScreen({ navigation, route }) {
-  const tripName = route.params?.tripName ?? 'Trip';
+  const { getTrip } = useTrips();
+  const tripName = getTrip(route.params?.tripId)?.name ?? 'Trip';
 
   return (
     <Screen>

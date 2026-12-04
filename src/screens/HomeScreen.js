@@ -12,7 +12,7 @@ export default function HomeScreen({ navigation }) {
 
   return (
     <Screen>
-      <Header onActionPress={() => navigation.getParent()?.navigate('TripsTab', { screen: 'TripSetup' })} />
+      <Header onActionPress={() => navigation.getParent()?.navigate('TripsTab', { screen: 'TripSetup', initial: false })} />
 
       <Text style={styles.eyebrow}>A little planning. A lot of possibility.</Text>
       <Text style={styles.title}>

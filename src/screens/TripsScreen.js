@@ -28,13 +28,6 @@ export default function TripsScreen({ navigation }) {
         title="No trips yet"
         message="Plan your first trip and it will show up here."
       />
-
-      <Text
-        style={styles.link}
-        onPress={() => navigation.navigate('Itinerary', { tripName: 'A weekend in Banff' })}
-      >
-        Open sample itinerary
-      </Text>
     </Screen>
   );
 }
@@ -44,5 +37,4 @@ const styles = StyleSheet.create({
   title: { ...typography.display, color: colors.text },
   dot: { color: colors.primary },
   subtitle: { ...typography.body, color: colors.textMuted, marginTop: spacing.sm, marginBottom: spacing.xl },
-  link: { ...typography.label, color: colors.primary, textAlign: 'center' },
 });
