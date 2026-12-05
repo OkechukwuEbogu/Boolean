@@ -23,6 +23,15 @@ export function formatWeekdayYear(dateString) {
   return `${WEEKDAYS[date.getDay()]}, ${date.getFullYear()}`;
 }
 
+export function formatDateRange(start, end) {
+  const startYear = start.slice(0, 4);
+  const endYear = end.slice(0, 4);
+  const endText = `${formatDayMonth(end)}, ${endYear}`;
+  if (start === end) return endText;
+  const startText = startYear === endYear ? formatDayMonth(start) : `${formatDayMonth(start)}, ${startYear}`;
+  return `${startText} – ${endText}`;
+}
+
 export function countDays(start, end) {
   const toUTC = (dateString) => Date.parse(`${dateString}T00:00:00Z`);
   return Math.round((toUTC(end) - toUTC(start)) / 86400000) + 1;
