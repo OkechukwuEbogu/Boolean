@@ -74,10 +74,21 @@ export default function usePlaces(destination) {
     places,
     placeDetails,
 
-    loading: cityLoading || placesLoading || detailsLoading,
+    // Individual loading states.
+    cityLoading,
+    placesLoading,
+    detailsLoading,
 
+    // Individual error messages.
+    cityError,
+    placesError,
+    detailsError,
+
+    // Combined loading and error states.
+    loading: cityLoading || placesLoading || detailsLoading,
     error: cityError || placesError || detailsError,
 
+    // Functions for fetching the data again.
     refetchCity,
     refetchPlaces,
     refetchPlaceDetails,
