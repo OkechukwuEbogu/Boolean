@@ -13,26 +13,14 @@ import {
 import Screen from "../components/Screen";
 import Header from "../components/Header";
 import BackLink from "../components/BackLink";
+import WeatherChip from "../components/WeatherChip";
 
 import usePlaces from "../hooks/usePlaces";
 import useWeather from "../hooks/useWeather";
 import usePlaceImage from "../hooks/usePlaceImage";
 
+import { toCurrentWeather } from "../utils/formatters";
 import { colors, spacing, radius, typography } from "../theme";
-
-// Convert Open-Meteo weather codes into readable descriptions.
-function getWeatherDescription(code) {
-  if (code === 0) return "Clear sky";
-  if ([1, 2, 3].includes(code)) return "Partly cloudy";
-  if ([45, 48].includes(code)) return "Foggy";
-  if ([51, 53, 55].includes(code)) return "Drizzle";
-  if ([61, 63, 65].includes(code)) return "Rain";
-  if ([71, 73, 75].includes(code)) return "Snow";
-  if ([80, 81, 82].includes(code)) return "Rain showers";
-  if ([95, 96, 99].includes(code)) return "Thunderstorm";
-
-  return "Weather information unavailable";
-}
 
 // Reusable card for displaying an attraction.
 function PlaceCard({ place, destination, onPress }) {
@@ -146,31 +134,12 @@ export default function PlacesScreen({ navigation, route }) {
 
             <Text style={styles.subtitle}>Places worth the detour.</Text>
 
-            {/* WEATHER SECTION */}
-            <View style={styles.weatherCard}>
-              <Text style={styles.sectionTitle}>Current weather</Text>
-
+            <View style={styles.weather}>
               {weatherLoading && <ActivityIndicator color={colors.primary} />}
 
               {weatherError && <Text style={styles.error}>{weatherError}</Text>}
 
-              {weather?.current && (
-                <>
-                  <Text style={styles.temperature}>
-                    {Math.round(weather.current.temperature_2m)}°C
-                  </Text>
-
-                  <Text style={styles.weatherDescription}>
-                    {getWeatherDescription(weather.current.weather_code)}
-                  </Text>
-                </>
-              )}
-
-              {!weatherLoading && !weatherError && !weather && (
-                <Text style={styles.mutedText}>
-                  Weather information is not available yet.
-                </Text>
-              )}
+              <WeatherChip weather={toCurrentWeather(weather)} />
             </View>
 
             <Text style={styles.sectionTitle}>Places to explore</Text>
@@ -258,31 +227,14 @@ const styles = StyleSheet.create({
     marginBottom: spacing.xl,
   },
 
-  weatherCard: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    padding: spacing.lg,
+  weather: {
     marginBottom: spacing.xl,
-    borderWidth: 1,
-    borderColor: colors.border,
   },
 
   sectionTitle: {
     ...typography.subtitle,
     color: colors.text,
     marginBottom: spacing.md,
-  },
-
-  temperature: {
-    fontFamily: "DMSerifDisplay_400Regular",
-    fontSize: 38,
-    color: colors.text,
-    marginTop: spacing.sm,
-  },
-
-  weatherDescription: {
-    ...typography.body,
-    color: colors.textMuted,
   },
 
   // Place card container.
