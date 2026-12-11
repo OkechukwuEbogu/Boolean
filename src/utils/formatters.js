@@ -24,3 +24,14 @@ export function toCurrentWeather(data) {
     ...describeWeather(current.weather_code, current.is_day === 1),
   };
 }
+
+export function toDailyForecast(data, date) {
+  const daily = data?.daily;
+  const index = daily?.time?.indexOf(date) ?? -1;
+  if (index === -1) return null;
+  return {
+    high: Math.round(daily.temperature_2m_max[index]),
+    low: Math.round(daily.temperature_2m_min[index]),
+    ...describeWeather(daily.weather_code[index], true),
+  };
+}

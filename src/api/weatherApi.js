@@ -15,3 +15,11 @@ export const currentWeatherParams = (lat, lon) => ({
 });
 
 export default weatherClient;
+
+export const dailyForecastParams = (lat, lon) => ({
+  latitude: lat,
+  longitude: lon,
+  daily: 'weather_code,temperature_2m_max,temperature_2m_min',
+  forecast_days: 16,
+  timezone: 'auto',
+});

@@ -8,15 +8,19 @@ import EmptyState from '../components/EmptyState';
 import PrimaryButton from '../components/PrimaryButton';
 import DayTab from '../components/DayTab';
 import StopCard from '../components/StopCard';
+import DayWeather from '../components/DayWeather';
+import useDailyForecast from '../hooks/useDailyForecast';
 import useTrips from '../hooks/useTrips';
 import { getDayStops } from '../context/TripReducer';
 import { formatDayMonth, getTripDays } from '../utils/dateHelpers';
+import { toDailyForecast } from '../utils/formatters';
 import { colors, spacing, typography } from '../theme';
 
 export default function ItineraryScreen({ navigation, route }) {
   const { getTrip } = useTrips();
   const trip = getTrip(route.params?.tripId);
   const [selectedDay, setSelectedDay] = useState(1);
+  const weather = useDailyForecast(trip?.destination);
 
   if (!trip) {
     return (
@@ -30,6 +34,7 @@ export default function ItineraryScreen({ navigation, route }) {
 
   const days = getTripDays(trip);
   const stops = getDayStops(trip, selectedDay);
+  const selectedDate = days.find(({ day }) => day === selectedDay)?.date;
 
   const header = (
     <View>
@@ -54,6 +59,12 @@ export default function ItineraryScreen({ navigation, route }) {
           />
         ))}
       </ScrollView>
+
+      <DayWeather
+        forecast={toDailyForecast(weather.forecast, selectedDate)}
+        loading={weather.loading}
+        error={weather.error}
+      />
     </View>
   );
 
@@ -89,7 +100,7 @@ export default function ItineraryScreen({ navigation, route }) {
 
 const styles = StyleSheet.create({
   title: { ...typography.title, color: colors.text },
-  tabs: { marginVertical: spacing.lg, marginHorizontal: -spacing.screen, flexGrow: 0 },
+  tabs: { marginTop: spacing.lg, marginBottom: spacing.md, marginHorizontal: -spacing.screen, flexGrow: 0 },
   tabsContent: { paddingHorizontal: spacing.screen },
   addButton: { marginTop: spacing.md },
 });
