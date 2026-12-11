@@ -22,9 +22,22 @@ import usePlaceImage from "../hooks/usePlaceImage";
 import { toCurrentWeather } from "../utils/formatters";
 import { colors, spacing, radius, typography } from "../theme";
 
+// Convert weather codes into readable descriptions.
+function getWeatherDescription(code) {
+  if (code === 0) return "Clear sky";
+  if ([1, 2, 3].includes(code)) return "Partly cloudy";
+  if ([45, 48].includes(code)) return "Foggy";
+  if ([51, 53, 55].includes(code)) return "Drizzle";
+  if ([61, 63, 65].includes(code)) return "Rain";
+  if ([71, 73, 75].includes(code)) return "Snow";
+  if ([80, 81, 82].includes(code)) return "Rain showers";
+  if ([95, 96, 99].includes(code)) return "Thunderstorm";
+
+  return "Weather information unavailable";
+}
+
 // Reusable card for displaying an attraction.
 function PlaceCard({ place, destination, onPress }) {
-  // Get the attraction's coordinates.
   const latitude = place.point?.lat;
   const longitude = place.point?.lon;
 
@@ -79,10 +92,12 @@ function PlaceCard({ place, destination, onPress }) {
 export default function PlacesScreen({ navigation, route }) {
   const destination = route.params?.destination ?? "Unknown";
 
-  // Avoid searching for a city if no destination was supplied.
+  // Get the selected city returned by the geocoding API.
+  const selectedCity = route.params?.selectedCity ?? null;
+
   const searchDestination = destination === "Unknown" ? "" : destination;
 
-  // Fetch the city and nearby places.
+  // Fetch the selected city and its nearby attractions.
   const {
     city,
     places,
@@ -92,7 +107,7 @@ export default function PlacesScreen({ navigation, route }) {
     placesError,
     refetchCity,
     refetchPlaces,
-  } = usePlaces(searchDestination);
+  } = usePlaces(searchDestination, selectedCity);
 
   // Fetch weather using the city's coordinates.
   const {
@@ -237,7 +252,18 @@ const styles = StyleSheet.create({
     marginBottom: spacing.md,
   },
 
-  // Place card container.
+  temperature: {
+    fontFamily: "DMSerifDisplay_400Regular",
+    fontSize: 38,
+    color: colors.text,
+    marginTop: spacing.sm,
+  },
+
+  weatherDescription: {
+    ...typography.body,
+    color: colors.textMuted,
+  },
+
   placeCard: {
     backgroundColor: colors.surface,
     borderRadius: radius.md,
@@ -247,13 +273,11 @@ const styles = StyleSheet.create({
     overflow: "hidden",
   },
 
-  // Attraction photograph.
   placeImage: {
     width: "100%",
     height: 180,
   },
 
-  // Shown while loading or when no photograph is available.
   imagePlaceholder: {
     width: "100%",
     height: 180,
@@ -262,7 +286,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
 
-  // Place information.
   placeInfo: {
     padding: spacing.lg,
   },
@@ -303,6 +326,7 @@ const styles = StyleSheet.create({
     ...typography.caption,
     color: colors.textMuted,
   },
+
   retryButton: {
     backgroundColor: colors.primary,
     padding: spacing.sm,

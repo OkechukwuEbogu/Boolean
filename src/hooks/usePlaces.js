@@ -4,22 +4,29 @@ import useApiData from "./useApiData";
 
 import { findCity, getPlacesNear, getPlaceDetails } from "../api/tripMapApi";
 
-export default function usePlaces(destination) {
-  // Stores the ID of the place whose details we want to retrieve.
+export default function usePlaces(destination, selectedCity = null) {
   const [selectedPlaceId, setSelectedPlaceId] = useState(null);
 
-  // STEP 1: Find the city using its name.
+  // STEP 1: Find the city.
   const fetchCity = useCallback(async () => {
-    // Do not make a request if no destination was provided.
     if (!destination?.trim()) {
       return null;
     }
 
-    // Call the findCity function from tripMapApi.js.
-    return await findCity(destination.trim());
-  }, [destination]);
+    // If the user selected a suggestion, use its exact coordinates.
+    if (selectedCity?.latitude != null && selectedCity?.longitude != null) {
+      return {
+        name: selectedCity.name,
+        country: selectedCity.country,
+        lat: selectedCity.latitude,
+        lon: selectedCity.longitude,
+      };
+    }
 
-  // useApiData manages the city request's data, loading and error.
+    // Otherwise, find the city using OpenTripMap.
+    return await findCity(destination.trim());
+  }, [destination, selectedCity]);
+
   const {
     data: city,
     loading: cityLoading,
@@ -27,21 +34,18 @@ export default function usePlaces(destination) {
     refetch: refetchCity,
   } = useApiData(fetchCity);
 
-  // STEP 2: Find interesting places near the city.
+  // STEP 2: Find attractions near the city.
   const fetchPlaces = useCallback(async () => {
-    // We need the city's coordinates before searching nearby.
     if (city?.lat == null || city?.lon == null) {
       return null;
     }
 
-    // Send the coordinates to getPlacesNear.
     return await getPlacesNear({
       lat: city.lat,
       lon: city.lon,
     });
   }, [city]);
 
-  // useApiData manages the nearby places request.
   const {
     data: places,
     loading: placesLoading,
@@ -49,18 +53,15 @@ export default function usePlaces(destination) {
     refetch: refetchPlaces,
   } = useApiData(fetchPlaces);
 
-  // STEP 3: Retrieve details about a selected place.
+  // STEP 3: Retrieve details about a selected attraction.
   const fetchPlaceDetails = useCallback(async () => {
-    // Do not make a request if no place has been selected.
     if (!selectedPlaceId) {
       return null;
     }
 
-    // Call the getPlaceDetails function from tripMapApi.js.
     return await getPlaceDetails(selectedPlaceId);
   }, [selectedPlaceId]);
 
-  // useApiData manages the place details request.
   const {
     data: placeDetails,
     loading: detailsLoading,
@@ -68,32 +69,26 @@ export default function usePlaces(destination) {
     refetch: refetchPlaceDetails,
   } = useApiData(fetchPlaceDetails);
 
-  // Return the information and functions that screens can use.
   return {
     city,
     places,
     placeDetails,
 
-    // Individual loading states.
     cityLoading,
     placesLoading,
     detailsLoading,
 
-    // Individual error messages.
     cityError,
     placesError,
     detailsError,
 
-    // Combined loading and error states.
     loading: cityLoading || placesLoading || detailsLoading,
     error: cityError || placesError || detailsError,
 
-    // Functions for fetching the data again.
     refetchCity,
     refetchPlaces,
     refetchPlaceDetails,
 
-    // Call this function when the user selects a place.
     selectPlace: setSelectedPlaceId,
   };
 }

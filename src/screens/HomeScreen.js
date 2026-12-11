@@ -1,30 +1,48 @@
 import React, { useState } from "react";
-import { StyleSheet, Text, View, Pressable } from "react-native";
+import {
+  ActivityIndicator,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 
 import Screen from "../components/Screen";
 import Header from "../components/Header";
 import SearchBar from "../components/SearchBar";
 import PrimaryButton from "../components/PrimaryButton";
-import { colors, fonts, spacing, typography } from "../theme";
+
+import useCitySearch from "../hooks/useCitySearch";
+
+import { colors, fonts, spacing, typography, radius } from "../theme";
 
 export default function HomeScreen({ navigation }) {
   const [search, setSearch] = useState("");
 
+  // Get matching city suggestions.
+  const { suggestions, loading, error } = useCitySearch(search);
+
   // Popular destinations users can select directly.
   const quickDestinations = ["Banff", "Jasper", "Calgary"];
 
-  // Navigate to the Places screen for the selected destination.
-  const openDestination = (destination) => {
-    navigation.navigate("Places", { destination });
+  // Navigate to the Places screen.
+  const openDestination = (destination, selectedCity = null) => {
+    setSearch("");
+
+    navigation.navigate("Places", {
+      destination,
+      selectedCity,
+    });
   };
 
   return (
     <Screen>
       <Header
         onActionPress={() =>
-          navigation
-            .getParent()
-            ?.navigate("TripsTab", { screen: "TripSetup", initial: false })
+          navigation.getParent()?.navigate("TripsTab", {
+            screen: "TripSetup",
+            initial: false,
+          })
         }
       />
 
@@ -46,6 +64,40 @@ export default function HomeScreen({ navigation }) {
         onChangeText={setSearch}
         onLocationPress={() => {}}
       />
+
+      {/* SEARCH LOADING INDICATOR */}
+      {loading && (
+        <ActivityIndicator
+          style={styles.searchLoading}
+          color={colors.primary}
+        />
+      )}
+
+      {/* SEARCH ERROR */}
+      {error && <Text style={styles.error}>{error}</Text>}
+
+      {/* CITY SUGGESTIONS */}
+      {suggestions.length > 0 && (
+        <View style={styles.suggestionsContainer}>
+          {suggestions.map((item) => (
+            <Pressable
+              key={item.id}
+              style={styles.suggestion}
+              onPress={() => openDestination(item.name, item)}
+            >
+              <View style={styles.suggestionInfo}>
+                <Text style={styles.suggestionName}>{item.name}</Text>
+
+                <Text style={styles.suggestionCountry}>
+                  {[item.admin1, item.country].filter(Boolean).join(", ")}
+                </Text>
+              </View>
+
+              <Text style={styles.suggestionArrow}>›</Text>
+            </Pressable>
+          ))}
+        </View>
+      )}
 
       <PrimaryButton
         title="Open Places List"
@@ -99,6 +151,54 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
     marginTop: spacing.sm,
     marginBottom: spacing.xl,
+  },
+
+  searchLoading: {
+    marginTop: spacing.md,
+  },
+
+  error: {
+    ...typography.caption,
+    color: colors.danger,
+    marginTop: spacing.sm,
+  },
+
+  suggestionsContainer: {
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.md,
+    marginTop: spacing.sm,
+    overflow: "hidden",
+  },
+
+  suggestion: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    padding: spacing.md,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+  },
+
+  suggestionInfo: {
+    flex: 1,
+  },
+
+  suggestionName: {
+    ...typography.body,
+    color: colors.text,
+  },
+
+  suggestionCountry: {
+    ...typography.caption,
+    color: colors.textMuted,
+    marginTop: spacing.xs,
+  },
+
+  suggestionArrow: {
+    fontSize: 24,
+    color: colors.primary,
   },
 
   button: {
