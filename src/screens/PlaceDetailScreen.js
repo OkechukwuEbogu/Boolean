@@ -4,6 +4,8 @@ import { ActivityIndicator, Image, StyleSheet, Text, View } from "react-native";
 import Screen from "../components/Screen";
 import Header from "../components/Header";
 import BackLink from "../components/BackLink";
+import PrimaryButton from "../components/PrimaryButton";
+import AddToTripSheet from "../components/AddToTripSheet";
 
 import usePlaces from "../hooks/usePlaces";
 import usePlaceImage from "../hooks/usePlaceImage";
@@ -38,6 +40,19 @@ export default function PlaceDetailScreen({ navigation, route }) {
         .map((kind) => kind.replace(/_/g, " "))
         .join(" · ")
     : "Place of interest";
+
+  const category = placeDetails?.kinds
+    ? placeDetails.kinds.split(",")[0].replace(/_/g, " ")
+    : "place of interest";
+
+  const [sheetVisible, setSheetVisible] = useState(false);
+
+  const closeSheet = () => setSheetVisible(false);
+
+  const goToTrips = (screen, params) => {
+    closeSheet();
+    navigation.getParent()?.navigate("TripsTab", { screen, params });
+  };
 
   const latitude = placeDetails?.point?.lat;
   const longitude = placeDetails?.point?.lon;
@@ -125,6 +140,13 @@ export default function PlaceDetailScreen({ navigation, route }) {
 
           <Text style={styles.category}>{categories}</Text>
 
+          <PrimaryButton
+            title="Add to trip"
+            icon="add"
+            onPress={() => setSheetVisible(true)}
+            style={styles.addButton}
+          />
+
           <Text style={styles.sectionTitle}>About this place</Text>
 
           <Text style={styles.description}>{description}</Text>
@@ -140,6 +162,14 @@ export default function PlaceDetailScreen({ navigation, route }) {
           )}
         </>
       )}
+
+      <AddToTripSheet
+        visible={sheetVisible}
+        place={{ xid, name, category }}
+        onClose={closeSheet}
+        onViewItinerary={(tripId) => goToTrips("Itinerary", { tripId })}
+        onPlanTrip={() => goToTrips("TripSetup")}
+      />
     </Screen>
   );
 }
@@ -195,6 +225,10 @@ const styles = StyleSheet.create({
     ...typography.caption,
     color: colors.primary,
     textTransform: "capitalize",
+    marginBottom: spacing.lg,
+  },
+
+  addButton: {
     marginBottom: spacing.xl,
   },
 

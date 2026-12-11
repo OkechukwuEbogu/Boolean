@@ -40,3 +40,41 @@ export function countDays(start, end) {
 export function keepEndOnOrAfterStart(start, end) {
   return end < start ? start : end;
 }
+
+export function addDays(dateString, amount) {
+  const date = parseDate(dateString);
+  date.setDate(date.getDate() + amount);
+  return toDateString(date);
+}
+
+export function getTripDays(trip) {
+  const total = countDays(trip.startDate, trip.endDate);
+  return Array.from({ length: total }, (_, index) => ({
+    day: index + 1,
+    date: addDays(trip.startDate, index),
+  }));
+}
+
+export function toTimeString(date) {
+  return `${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+export function parseTime(timeString) {
+  const [hours, minutes] = timeString.split(':').map(Number);
+  const date = new Date();
+  date.setHours(hours, minutes, 0, 0);
+  return date;
+}
+
+export function formatTime(timeString) {
+  const [hours, minutes] = timeString.split(':').map(Number);
+  const hour12 = hours % 12 || 12;
+  return `${hour12}:${pad(minutes)} ${hours < 12 ? 'AM' : 'PM'}`;
+}
+
+export function formatDuration(minutes) {
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  if (!hours) return `${rest} min`;
+  return rest ? `${hours} hr ${rest} min` : `${hours} hr`;
+}
