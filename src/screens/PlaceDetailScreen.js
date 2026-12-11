@@ -51,7 +51,7 @@ export default function PlaceDetailScreen({ navigation, route }) {
 
   const goToTrips = (screen, params) => {
     closeSheet();
-    navigation.getParent()?.navigate("TripsTab", { screen, params });
+    navigation.getParent()?.navigate("TripsTab", { screen, params, initial: false });
   };
 
   const latitude = placeDetails?.point?.lat;

@@ -1,27 +1,87 @@
-import React from 'react';
-import { StyleSheet, Text } from 'react-native';
+import React, { useState } from 'react';
+import { FlatList, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import Screen from '../components/Screen';
 import Header from '../components/Header';
 import BackLink from '../components/BackLink';
 import EmptyState from '../components/EmptyState';
+import PrimaryButton from '../components/PrimaryButton';
+import DayTab from '../components/DayTab';
+import StopCard from '../components/StopCard';
 import useTrips from '../hooks/useTrips';
-import { colors, typography } from '../theme';
+import { getDayStops } from '../context/TripReducer';
+import { formatDayMonth, getTripDays } from '../utils/dateHelpers';
+import { colors, spacing, typography } from '../theme';
 
 export default function ItineraryScreen({ navigation, route }) {
   const { getTrip } = useTrips();
-  const tripName = getTrip(route.params?.tripId)?.name ?? 'Trip';
+  const trip = getTrip(route.params?.tripId);
+  const [selectedDay, setSelectedDay] = useState(1);
 
-  return (
-    <Screen>
+  if (!trip) {
+    return (
+      <Screen>
+        <Header />
+        <BackLink label="My trips" onPress={() => navigation.goBack()} />
+        <EmptyState icon="alert-circle-outline" title="Trip not found" />
+      </Screen>
+    );
+  }
+
+  const days = getTripDays(trip);
+  const stops = getDayStops(trip, selectedDay);
+
+  const header = (
+    <View>
       <Header />
       <BackLink label="My trips" onPress={() => navigation.goBack()} />
+      <Text style={styles.title}>{trip.name}.</Text>
 
-      <Text style={styles.title}>{tripName}.</Text>
-      <EmptyState
-        icon="calendar-outline"
-        title="Nothing planned yet"
-        message="Add places from Explore to build your day-by-day plan."
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        style={styles.tabs}
+        contentContainerStyle={styles.tabsContent}
+        accessibilityRole="tablist"
+      >
+        {days.map(({ day, date }) => (
+          <DayTab
+            key={day}
+            day={day}
+            date={formatDayMonth(date)}
+            selected={day === selectedDay}
+            onPress={() => setSelectedDay(day)}
+          />
+        ))}
+      </ScrollView>
+    </View>
+  );
+
+  const footer = (
+    <PrimaryButton
+      title="Add a place"
+      icon="add"
+      style={styles.addButton}
+      onPress={() => navigation.getParent()?.navigate('ExploreTab', { screen: 'Home' })}
+    />
+  );
+
+  return (
+    <Screen scroll={false}>
+      <FlatList
+        data={stops}
+        keyExtractor={(stop) => stop.id}
+        renderItem={({ item }) => <StopCard stop={item} />}
+        ListHeaderComponent={header}
+        ListEmptyComponent={
+          <EmptyState
+            icon="calendar-outline"
+            title="Nothing planned yet"
+            message="Add places from Explore to build this day's plan."
+          />
+        }
+        ListFooterComponent={footer}
+        showsVerticalScrollIndicator={false}
       />
     </Screen>
   );
@@ -29,4 +89,7 @@ export default function ItineraryScreen({ navigation, route }) {
 
 const styles = StyleSheet.create({
   title: { ...typography.title, color: colors.text },
+  tabs: { marginVertical: spacing.lg, marginHorizontal: -spacing.screen, flexGrow: 0 },
+  tabsContent: { paddingHorizontal: spacing.screen },
+  addButton: { marginTop: spacing.md },
 });
