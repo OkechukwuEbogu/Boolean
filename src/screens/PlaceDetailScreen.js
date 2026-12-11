@@ -12,6 +12,34 @@ import usePlaceImage from "../hooks/usePlaceImage";
 
 import { colors, spacing, radius, typography } from "../theme";
 
+// Build a readable address from the API response.
+function getFormattedAddress(address) {
+  if (!address) {
+    return "Address information is unavailable.";
+  }
+
+  const street = [address.house, address.road || address.pedestrian]
+    .filter(Boolean)
+    .join(" ");
+
+  const parts = [
+    street,
+    address.suburb,
+    address.city || address.town || address.village,
+    address.county,
+    address.state,
+    address.postcode,
+    address.country,
+  ];
+
+  // Remove missing and duplicate address parts.
+  const uniqueParts = [...new Set(parts.filter(Boolean))];
+
+  return uniqueParts.length > 0
+    ? uniqueParts.join(", ")
+    : "Address information is unavailable.";
+}
+
 export default function PlaceDetailScreen({ navigation, route }) {
   const xid = route.params?.xid;
   const placeName = route.params?.placeName ?? "Unknown place";
@@ -45,13 +73,17 @@ export default function PlaceDetailScreen({ navigation, route }) {
     ? placeDetails.kinds.split(",")[0].replace(/_/g, " ")
     : "place of interest";
 
+  const address = getFormattedAddress(placeDetails?.address);
+
   const [sheetVisible, setSheetVisible] = useState(false);
 
   const closeSheet = () => setSheetVisible(false);
 
   const goToTrips = (screen, params) => {
     closeSheet();
-    navigation.getParent()?.navigate("TripsTab", { screen, params, initial: false });
+    navigation
+      .getParent()
+      ?.navigate("TripsTab", { screen, params, initial: false });
   };
 
   const latitude = placeDetails?.point?.lat;
@@ -153,11 +185,9 @@ export default function PlaceDetailScreen({ navigation, route }) {
 
           {latitude != null && longitude != null && (
             <View style={styles.infoCard}>
-              <Text style={styles.sectionTitle}>Location</Text>
+              <Text style={styles.sectionTitle}>Address</Text>
 
-              <Text style={styles.infoText}>Latitude: {latitude}</Text>
-
-              <Text style={styles.infoText}>Longitude: {longitude}</Text>
+              <Text style={styles.infoText}>{address}</Text>
             </View>
           )}
         </>
