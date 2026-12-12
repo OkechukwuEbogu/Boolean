@@ -1,10 +1,11 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 
 import { colors, radius, spacing, typography } from '../theme';
 import { formatDuration, formatTime } from '../utils/dateHelpers';
 
-export default function StopCard({ stop }) {
+export default function StopCard({ stop, overlaps = false }) {
   return (
     <View style={styles.card}>
       <View style={styles.time}>
@@ -16,6 +17,12 @@ export default function StopCard({ stop }) {
           {stop.name}
         </Text>
         {!!stop.category && <Text style={styles.category}>{stop.category}</Text>}
+        {overlaps && (
+          <View style={styles.warning} accessibilityLabel="Overlaps with another stop">
+            <Ionicons name="warning" size={14} color={colors.danger} />
+            <Text style={styles.warningText}>Overlaps another stop</Text>
+          </View>
+        )}
       </View>
     </View>
   );
@@ -42,5 +49,17 @@ const styles = StyleSheet.create({
   duration: { ...typography.caption, color: colors.textMuted, marginTop: spacing.xs },
   details: { flex: 1 },
   name: { ...typography.bodyBold, color: colors.text },
+  warning: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: spacing.xs,
+    marginTop: spacing.sm,
+    backgroundColor: colors.primarySoft,
+    borderRadius: radius.pill,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
+  },
+  warningText: { ...typography.caption, color: colors.danger },
   category: { ...typography.caption, color: colors.textMuted, marginTop: spacing.xs },
 });

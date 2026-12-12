@@ -14,6 +14,7 @@ import useTrips from '../hooks/useTrips';
 import { getDayStops } from '../context/TripReducer';
 import { formatDayMonth, getTripDays } from '../utils/dateHelpers';
 import { toDailyForecast } from '../utils/formatters';
+import { findOverlappingStops } from '../utils/scheduleChecks';
 import { colors, spacing, typography } from '../theme';
 
 export default function ItineraryScreen({ navigation, route }) {
@@ -34,6 +35,7 @@ export default function ItineraryScreen({ navigation, route }) {
 
   const days = getTripDays(trip);
   const stops = getDayStops(trip, selectedDay);
+  const overlapping = findOverlappingStops(stops);
   const selectedDate = days.find(({ day }) => day === selectedDay)?.date;
 
   const header = (
@@ -82,7 +84,7 @@ export default function ItineraryScreen({ navigation, route }) {
       <FlatList
         data={stops}
         keyExtractor={(stop) => stop.id}
-        renderItem={({ item }) => <StopCard stop={item} />}
+        renderItem={({ item }) => <StopCard stop={item} overlaps={overlapping.has(item.id)} />}
         ListHeaderComponent={header}
         ListEmptyComponent={
           <EmptyState
