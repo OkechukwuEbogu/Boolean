@@ -1,10 +1,11 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
   Image,
   Pressable,
   RefreshControl,
+  ScrollView,
   StyleSheet,
   Text,
   View,
@@ -14,12 +15,14 @@ import Screen from "../components/Screen";
 import Header from "../components/Header";
 import BackLink from "../components/BackLink";
 import WeatherChip from "../components/WeatherChip";
+import CategoryChip from "../components/CategoryChip";
 
 import usePlaces from "../hooks/usePlaces";
 import useWeather from "../hooks/useWeather";
 import usePlaceImage from "../hooks/usePlaceImage";
 
 import { toCurrentWeather } from "../utils/formatters";
+import { CATEGORIES, filterPlacesByCategory } from "../utils/placeCategories";
 import { colors, spacing, radius, typography } from "../theme";
 
 // Convert weather codes into readable descriptions.
@@ -97,6 +100,8 @@ export default function PlacesScreen({ navigation, route }) {
 
   const searchDestination = destination === "Unknown" ? "" : destination;
 
+  const [category, setCategory] = useState("all");
+
   // Fetch the selected city and its nearby attractions.
   const {
     city,
@@ -117,6 +122,9 @@ export default function PlacesScreen({ navigation, route }) {
     refetch: refetchWeather,
   } = useWeather(city?.lat, city?.lon);
 
+  const allPlaces = Array.isArray(places) ? places : [];
+  const visiblePlaces = filterPlacesByCategory(allPlaces, category);
+
   return (
     <Screen scroll={false}>
       <Header />
@@ -125,7 +133,7 @@ export default function PlacesScreen({ navigation, route }) {
 
       <FlatList
         // Supply the places to display.
-        data={Array.isArray(places) ? places : []}
+        data={visiblePlaces}
         // Give each place a unique key.
         keyExtractor={(item) => item.xid}
         // Enable pull-to-refresh.
@@ -167,6 +175,22 @@ export default function PlacesScreen({ navigation, route }) {
             </View>
 
             <Text style={styles.sectionTitle}>Places to explore</Text>
+
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              style={styles.chips}
+              contentContainerStyle={styles.chipsContent}
+            >
+              {CATEGORIES.map((item) => (
+                <CategoryChip
+                  key={item.key}
+                  label={item.label}
+                  selected={item.key === category}
+                  onPress={() => setCategory(item.key)}
+                />
+              ))}
+            </ScrollView>
 
             {cityLoading && <ActivityIndicator color={colors.primary} />}
 
@@ -219,7 +243,9 @@ export default function PlacesScreen({ navigation, route }) {
         ListEmptyComponent={
           !cityLoading && !placesLoading && !cityError && !placesError ? (
             <Text style={styles.mutedText}>
-              No places were found for this destination.
+              {allPlaces.length > 0
+                ? "No places match this category."
+                : "No places were found for this destination."}
             </Text>
           ) : null
         }
@@ -229,6 +255,13 @@ export default function PlacesScreen({ navigation, route }) {
 }
 
 const styles = StyleSheet.create({
+  chips: {
+    marginHorizontal: -spacing.screen,
+    marginBottom: spacing.md,
+    flexGrow: 0,
+  },
+  chipsContent: { paddingHorizontal: spacing.screen },
+
   eyebrow: {
     ...typography.eyebrow,
     color: colors.textMuted,
