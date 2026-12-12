@@ -1,5 +1,7 @@
 import axios from "axios";
 
+import { stripHtml } from "../utils/formatters";
+
 // Create one Axios instance for Wikimedia Commons.
 const imageClient = axios.create({
   baseURL: "https://commons.wikimedia.org/w/api.php",
@@ -47,7 +49,7 @@ export async function getNearbyImages({ lat, lon, radius = 1000 }) {
         url: imageInfo.thumburl || imageInfo.url,
 
         // Information needed to credit the photographer.
-        artist: metadata.Artist?.value || "Unknown author",
+        artist: stripHtml(metadata.Artist?.value) || "Unknown author",
         license: metadata.LicenseShortName?.value || "See source",
         licenseUrl: metadata.LicenseUrl?.value || "",
         sourceUrl: imageInfo.descriptionurl || "",

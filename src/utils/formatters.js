@@ -36,3 +36,13 @@ export function toDailyForecast(data, date) {
     ...describeWeather(daily.weather_code[index], true),
   };
 }
+
+const HTML_ENTITIES = { '&amp;': '&', '&quot;': '"', '&#39;': "'", '&lt;': '<', '&gt;': '>' };
+
+export function stripHtml(text) {
+  if (!text) return '';
+  return text
+    .replace(/<[^>]*>/g, '')
+    .replace(/&(amp|quot|#39|lt|gt);/g, (entity) => HTML_ENTITIES[entity])
+    .trim();
+}
