@@ -22,11 +22,11 @@ export default function useTrips() {
         });
         return id;
       },
-      addPlace(tripId, { placeId, name, category, day, startTime, duration }) {
+      addPlace(tripId, { placeId, name, category, day, startTime, duration, cost = null, note = '' }) {
         const id = createId();
         dispatch({
           type: ACTIONS.ADD_PLACE,
-          payload: { tripId, stop: { id, placeId, name, category, day, startTime, duration } },
+          payload: { tripId, stop: { id, placeId, name, category, day, startTime, duration, cost, note } },
         });
         return id;
       },

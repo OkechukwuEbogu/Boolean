@@ -11,12 +11,14 @@ import StopCard from '../components/StopCard';
 import EditStopSheet from '../components/EditStopSheet';
 import RainBanner from '../components/RainBanner';
 import DayWeather from '../components/DayWeather';
+import TripBudget from '../components/TripBudget';
 import useDailyForecast from '../hooks/useDailyForecast';
 import useTrips from '../hooks/useTrips';
 import { getDayStops } from '../context/TripReducer';
 import { formatDayMonth, getTripDays } from '../utils/dateHelpers';
 import { toDailyForecast } from '../utils/formatters';
 import { findOverlappingStops } from '../utils/scheduleChecks';
+import { getStopsTotal, getTripTotal } from '../utils/budget';
 import { getOutdoorStopIds, isRainy } from '../utils/rainChecks';
 import { colors, spacing, typography } from '../theme';
 
@@ -44,6 +46,7 @@ export default function ItineraryScreen({ navigation, route }) {
   const forecast = toDailyForecast(weather.forecast, selectedDate);
   const rainy = isRainy(forecast);
   const outdoorIds = rainy ? getOutdoorStopIds(stops) : new Set();
+  const tripTotal = getTripTotal(trip);
   const editingStop = trip.stops.find((stop) => stop.id === editingId) ?? null;
 
   const findIndoorPlaces = () =>
@@ -91,6 +94,8 @@ export default function ItineraryScreen({ navigation, route }) {
           onFindIndoor={findIndoorPlaces}
         />
       )}
+
+      {tripTotal > 0 && <TripBudget tripTotal={tripTotal} dayTotal={getStopsTotal(stops)} />}
     </View>
   );
 

@@ -1,10 +1,10 @@
 import React from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { Ionicons } from '@expo/vector-icons';
 
 import { formatDayMonth, formatDuration, formatTime, parseTime, toTimeString } from '../utils/dateHelpers';
-import { colors, radius, spacing, typography } from '../theme';
+import { colors, fonts, radius, spacing, typography } from '../theme';
 
 const isIOS = Platform.OS === 'ios';
 const DURATIONS = [30, 60, 90, 120, 180, 240];
@@ -100,7 +100,52 @@ export function DurationField({ value, onChange }) {
   );
 }
 
+export function CostField({ value, onChange }) {
+  return (
+    <Section title="Estimated cost">
+      <TextInput
+        style={styles.input}
+        value={value}
+        onChangeText={onChange}
+        placeholder="$0"
+        placeholderTextColor={colors.textLight}
+        keyboardType="decimal-pad"
+        accessibilityLabel="Estimated cost"
+      />
+    </Section>
+  );
+}
+
+export function NoteField({ value, onChange }) {
+  return (
+    <Section title="Note">
+      <TextInput
+        style={[styles.input, styles.noteInput]}
+        value={value}
+        onChangeText={onChange}
+        placeholder="Tickets, reservations, things to bring"
+        placeholderTextColor={colors.textLight}
+        multiline
+        maxLength={200}
+        accessibilityLabel="Note"
+      />
+    </Section>
+  );
+}
+
 const styles = StyleSheet.create({
+  input: {
+    fontFamily: fonts.regular,
+    fontSize: 16,
+    color: colors.text,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.md,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.md,
+  },
+  noteInput: { minHeight: 80, textAlignVertical: 'top' },
   section: { marginBottom: spacing.lg },
   sectionTitle: { ...typography.eyebrow, color: colors.textMuted, marginBottom: spacing.sm },
   choices: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },

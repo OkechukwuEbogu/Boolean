@@ -4,8 +4,9 @@ import { Ionicons } from '@expo/vector-icons';
 
 import BottomSheet from './BottomSheet';
 import PrimaryButton from './PrimaryButton';
-import { Choice, DayField, DurationField, Section, TimeField } from './SheetFields';
+import { Choice, CostField, DayField, DurationField, NoteField, Section, TimeField } from './SheetFields';
 import useTrips from '../hooks/useTrips';
+import { parseCost } from '../utils/budget';
 import { formatTime, getTripDays } from '../utils/dateHelpers';
 import { colors, spacing, typography } from '../theme';
 
@@ -30,6 +31,8 @@ export default function AddToTripSheet({ visible, place, onClose, onViewItinerar
   const [startTime, setStartTime] = useState(DEFAULT_TIME);
   const [duration, setDuration] = useState(60);
   const [pickingTime, setPickingTime] = useState(false);
+  const [cost, setCost] = useState('');
+  const [note, setNote] = useState('');
   const [added, setAdded] = useState(null);
 
   useEffect(() => {
@@ -37,6 +40,8 @@ export default function AddToTripSheet({ visible, place, onClose, onViewItinerar
     setAdded(null);
     setPickingTime(false);
     setDay(1);
+    setCost('');
+    setNote('');
   }, [visible]);
 
   const trip = getTrip(tripId) ?? trips[trips.length - 1];
@@ -55,6 +60,8 @@ export default function AddToTripSheet({ visible, place, onClose, onViewItinerar
       day,
       startTime,
       duration,
+      cost: parseCost(cost),
+      note: note.trim(),
     });
     setAdded({ tripId: trip.id, tripName: trip.name, day, startTime });
   };
@@ -65,6 +72,8 @@ export default function AddToTripSheet({ visible, place, onClose, onViewItinerar
       <DayField days={days} day={day} onChange={setDay} />
       <TimeField value={startTime} open={pickingTime} onToggle={setPickingTime} onChange={setStartTime} />
       <DurationField value={duration} onChange={setDuration} />
+      <CostField value={cost} onChange={setCost} />
+      <NoteField value={note} onChange={setNote} />
 
       <PrimaryButton title="Add to itinerary" icon="add" onPress={handleAdd} style={styles.primary} />
     </>

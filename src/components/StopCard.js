@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
 import { colors, radius, spacing, typography } from '../theme';
+import { formatCost } from '../utils/budget';
 import { formatDuration, formatTime } from '../utils/dateHelpers';
 
 export default function StopCard({ stop, overlaps = false, rainRisk = false, onPress }) {
@@ -22,6 +23,12 @@ export default function StopCard({ stop, overlaps = false, rainRisk = false, onP
           {stop.name}
         </Text>
         {!!stop.category && <Text style={styles.category}>{stop.category}</Text>}
+        {stop.cost != null && <Text style={styles.cost}>{formatCost(stop.cost)}</Text>}
+        {!!stop.note && (
+          <Text style={styles.note} numberOfLines={3}>
+            {stop.note}
+          </Text>
+        )}
         {rainRisk && (
           <View style={styles.warning} accessibilityLabel="Outdoor stop, rain likely">
             <Ionicons name="umbrella-outline" size={14} color={colors.danger} />
@@ -74,5 +81,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.xs,
   },
   warningText: { ...typography.caption, color: colors.danger },
+  cost: { ...typography.label, color: colors.text, marginTop: spacing.xs },
+  note: { ...typography.caption, color: colors.textMuted, marginTop: spacing.xs },
   category: { ...typography.caption, color: colors.textMuted, marginTop: spacing.xs },
 });
