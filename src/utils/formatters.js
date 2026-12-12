@@ -32,6 +32,7 @@ export function toDailyForecast(data, date) {
   return {
     high: Math.round(daily.temperature_2m_max[index]),
     low: Math.round(daily.temperature_2m_min[index]),
+    rainChance: daily.precipitation_probability_max?.[index] ?? null,
     ...describeWeather(daily.weather_code[index], true),
   };
 }

@@ -100,7 +100,7 @@ export default function PlacesScreen({ navigation, route }) {
 
   const searchDestination = destination === "Unknown" ? "" : destination;
 
-  const [category, setCategory] = useState("all");
+  const [category, setCategory] = useState(route.params?.category ?? "all");
 
   // Fetch the selected city and its nearby attractions.
   const {

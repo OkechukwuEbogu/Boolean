@@ -5,7 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, spacing, typography } from '../theme';
 import { formatDuration, formatTime } from '../utils/dateHelpers';
 
-export default function StopCard({ stop, overlaps = false, onPress }) {
+export default function StopCard({ stop, overlaps = false, rainRisk = false, onPress }) {
   return (
     <Pressable
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}
@@ -22,6 +22,12 @@ export default function StopCard({ stop, overlaps = false, onPress }) {
           {stop.name}
         </Text>
         {!!stop.category && <Text style={styles.category}>{stop.category}</Text>}
+        {rainRisk && (
+          <View style={styles.warning} accessibilityLabel="Outdoor stop, rain likely">
+            <Ionicons name="umbrella-outline" size={14} color={colors.danger} />
+            <Text style={styles.warningText}>Outdoor · rain likely</Text>
+          </View>
+        )}
         {overlaps && (
           <View style={styles.warning} accessibilityLabel="Overlaps with another stop">
             <Ionicons name="warning" size={14} color={colors.danger} />

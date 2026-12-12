@@ -19,7 +19,7 @@ export default weatherClient;
 export const dailyForecastParams = (lat, lon) => ({
   latitude: lat,
   longitude: lon,
-  daily: 'weather_code,temperature_2m_max,temperature_2m_min',
+  daily: 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max',
   forecast_days: 16,
   timezone: 'auto',
 });
