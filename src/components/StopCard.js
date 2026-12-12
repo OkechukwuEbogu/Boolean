@@ -1,13 +1,18 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
 import { colors, radius, spacing, typography } from '../theme';
 import { formatDuration, formatTime } from '../utils/dateHelpers';
 
-export default function StopCard({ stop, overlaps = false }) {
+export default function StopCard({ stop, overlaps = false, onPress }) {
   return (
-    <View style={styles.card}>
+    <Pressable
+      style={({ pressed }) => [styles.card, pressed && styles.pressed]}
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={`Edit ${stop.name}`}
+    >
       <View style={styles.time}>
         <Text style={styles.start}>{formatTime(stop.startTime)}</Text>
         <Text style={styles.duration}>{formatDuration(stop.duration)}</Text>
@@ -24,7 +29,8 @@ export default function StopCard({ stop, overlaps = false }) {
           </View>
         )}
       </View>
-    </View>
+      <Ionicons name="create-outline" size={20} color={colors.textMuted} />
+    </Pressable>
   );
 }
 
@@ -38,6 +44,7 @@ const styles = StyleSheet.create({
     padding: spacing.md,
     marginBottom: spacing.md,
   },
+  pressed: { opacity: 0.7 },
   time: {
     width: 82,
     paddingRight: spacing.md,

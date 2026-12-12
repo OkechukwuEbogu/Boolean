@@ -1,43 +1,25 @@
 import React, { useEffect, useState } from 'react';
-import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import DateTimePicker from '@react-native-community/datetimepicker';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
+import BottomSheet from './BottomSheet';
 import PrimaryButton from './PrimaryButton';
+import { Choice, DayField, DurationField, Section, TimeField } from './SheetFields';
 import useTrips from '../hooks/useTrips';
-import {
-  formatDayMonth,
-  formatDuration,
-  formatTime,
-  getTripDays,
-  parseTime,
-  toTimeString,
-} from '../utils/dateHelpers';
-import { colors, radius, spacing, typography } from '../theme';
+import { formatTime, getTripDays } from '../utils/dateHelpers';
+import { colors, spacing, typography } from '../theme';
 
-const isIOS = Platform.OS === 'ios';
-const DURATIONS = [30, 60, 90, 120, 180, 240];
 const DEFAULT_TIME = '09:00';
 
-function Choice({ label, selected, onPress }) {
+function TripField({ trips, selectedId, onSelect }) {
   return (
-    <Pressable
-      style={[styles.choice, selected && styles.choiceSelected]}
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityState={{ selected }}
-    >
-      <Text style={[styles.choiceText, selected && styles.choiceTextSelected]}>{label}</Text>
-    </Pressable>
-  );
-}
-
-function Section({ title, children }) {
-  return (
-    <View style={styles.section}>
-      <Text style={styles.sectionTitle}>{title}</Text>
-      {children}
-    </View>
+    <Section title="Trip">
+      <View style={styles.choices}>
+        {trips.map((item) => (
+          <Choice key={item.id} label={item.name} selected={item.id === selectedId} onPress={() => onSelect(item.id)} />
+        ))}
+      </View>
+    </Section>
   );
 }
 
@@ -65,11 +47,6 @@ export default function AddToTripSheet({ visible, place, onClose, onViewItinerar
     setDay(1);
   };
 
-  const handleTimeChange = (event, date) => {
-    if (!isIOS) setPickingTime(false);
-    setStartTime(toTimeString(date));
-  };
-
   const handleAdd = () => {
     addPlace(trip.id, {
       placeId: place.xid,
@@ -84,65 +61,10 @@ export default function AddToTripSheet({ visible, place, onClose, onViewItinerar
 
   const renderForm = () => (
     <>
-      <Section title="Trip">
-        <View style={styles.choices}>
-          {trips.map((item) => (
-            <Choice key={item.id} label={item.name} selected={item.id === trip.id} onPress={() => selectTrip(item.id)} />
-          ))}
-        </View>
-      </Section>
-
-      <Section title="Day">
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.choices}>
-          {days.map((item) => (
-            <Choice
-              key={item.day}
-              label={`Day ${item.day} · ${formatDayMonth(item.date)}`}
-              selected={item.day === day}
-              onPress={() => setDay(item.day)}
-            />
-          ))}
-        </ScrollView>
-      </Section>
-
-      <Section title="Start time">
-        <Pressable style={styles.timeRow} onPress={() => setPickingTime((open) => !open)} accessibilityRole="button">
-          <Ionicons name="time-outline" size={20} color={colors.primary} />
-          <Text style={styles.timeText}>{formatTime(startTime)}</Text>
-        </Pressable>
-        {pickingTime && (
-          <View>
-            <DateTimePicker
-              value={parseTime(startTime)}
-              mode="time"
-              display={isIOS ? 'spinner' : 'default'}
-              accentColor={colors.primary}
-              themeVariant="light"
-              minuteInterval={5}
-              onValueChange={handleTimeChange}
-              onDismiss={() => setPickingTime(false)}
-            />
-            {isIOS && (
-              <Pressable style={styles.done} onPress={() => setPickingTime(false)} hitSlop={8}>
-                <Text style={styles.doneText}>Done</Text>
-              </Pressable>
-            )}
-          </View>
-        )}
-      </Section>
-
-      <Section title="Duration">
-        <View style={styles.choices}>
-          {DURATIONS.map((minutes) => (
-            <Choice
-              key={minutes}
-              label={formatDuration(minutes)}
-              selected={minutes === duration}
-              onPress={() => setDuration(minutes)}
-            />
-          ))}
-        </View>
-      </Section>
+      <TripField trips={trips} selectedId={trip.id} onSelect={selectTrip} />
+      <DayField days={days} day={day} onChange={setDay} />
+      <TimeField value={startTime} open={pickingTime} onToggle={setPickingTime} onChange={setStartTime} />
+      <DurationField value={duration} onChange={setDuration} />
 
       <PrimaryButton title="Add to itinerary" icon="add" onPress={handleAdd} style={styles.primary} />
     </>
@@ -177,80 +99,14 @@ export default function AddToTripSheet({ visible, place, onClose, onViewItinerar
   );
 
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel="Close" />
-      <View style={styles.sheet}>
-        <View style={styles.handle} />
-        <View style={styles.header}>
-          <View style={styles.headerText}>
-            <Text style={styles.title}>Add to trip</Text>
-            <Text style={styles.placeName} numberOfLines={1}>
-              {place.name}
-            </Text>
-          </View>
-          <Pressable onPress={onClose} hitSlop={12} accessibilityRole="button" accessibilityLabel="Close">
-            <Ionicons name="close" size={24} color={colors.textMuted} />
-          </Pressable>
-        </View>
-
-        <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-          {added ? renderAdded() : trip ? renderForm() : renderEmpty()}
-        </ScrollView>
-      </View>
-    </Modal>
+    <BottomSheet visible={visible} title="Add to trip" subtitle={place.name} onClose={onClose}>
+      {added ? renderAdded() : trip ? renderForm() : renderEmpty()}
+    </BottomSheet>
   );
 }
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: colors.overlay },
-  sheet: {
-    maxHeight: '85%',
-    backgroundColor: colors.background,
-    borderTopLeftRadius: radius.lg,
-    borderTopRightRadius: radius.lg,
-    paddingHorizontal: spacing.screen,
-    paddingBottom: spacing.xxl,
-  },
-  handle: {
-    alignSelf: 'center',
-    width: 40,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: colors.border,
-    marginTop: spacing.sm,
-    marginBottom: spacing.md,
-  },
-  header: { flexDirection: 'row', alignItems: 'flex-start', marginBottom: spacing.lg },
-  headerText: { flex: 1, marginRight: spacing.md },
-  title: { ...typography.title, color: colors.text },
-  placeName: { ...typography.body, color: colors.textMuted },
-  section: { marginBottom: spacing.lg },
-  sectionTitle: { ...typography.eyebrow, color: colors.textMuted, marginBottom: spacing.sm },
   choices: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  choice: {
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.pill,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.sm,
-  },
-  choiceSelected: { backgroundColor: colors.primary, borderColor: colors.primary },
-  choiceText: { ...typography.label, color: colors.text },
-  choiceTextSelected: { color: colors.white },
-  timeRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.md,
-    padding: spacing.md,
-  },
-  timeText: { ...typography.bodyBold, color: colors.text },
-  done: { alignSelf: 'flex-end', paddingVertical: spacing.sm },
-  doneText: { ...typography.bodyBold, color: colors.primary },
   primary: { marginTop: spacing.sm },
   message: { ...typography.body, color: colors.textMuted, marginBottom: spacing.lg },
   addedIcon: {

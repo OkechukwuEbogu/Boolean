@@ -8,6 +8,7 @@ import EmptyState from '../components/EmptyState';
 import PrimaryButton from '../components/PrimaryButton';
 import DayTab from '../components/DayTab';
 import StopCard from '../components/StopCard';
+import EditStopSheet from '../components/EditStopSheet';
 import DayWeather from '../components/DayWeather';
 import useDailyForecast from '../hooks/useDailyForecast';
 import useTrips from '../hooks/useTrips';
@@ -21,6 +22,7 @@ export default function ItineraryScreen({ navigation, route }) {
   const { getTrip } = useTrips();
   const trip = getTrip(route.params?.tripId);
   const [selectedDay, setSelectedDay] = useState(1);
+  const [editingId, setEditingId] = useState(null);
   const weather = useDailyForecast(trip?.destination);
 
   if (!trip) {
@@ -36,6 +38,7 @@ export default function ItineraryScreen({ navigation, route }) {
   const days = getTripDays(trip);
   const stops = getDayStops(trip, selectedDay);
   const overlapping = findOverlappingStops(stops);
+  const editingStop = trip.stops.find((stop) => stop.id === editingId) ?? null;
   const selectedDate = days.find(({ day }) => day === selectedDay)?.date;
 
   const header = (
@@ -82,10 +85,17 @@ export default function ItineraryScreen({ navigation, route }) {
 
   return (
     <Screen scroll={false}>
+      <EditStopSheet
+        visible={!!editingStop}
+        trip={trip}
+        stop={editingStop}
+        onClose={() => setEditingId(null)}
+        onSaved={setSelectedDay}
+      />
       <FlatList
         data={stops}
         keyExtractor={(stop) => stop.id}
-        renderItem={({ item }) => <StopCard stop={item} overlaps={overlapping.has(item.id)} />}
+        renderItem={({ item }) => <StopCard stop={item} overlaps={overlapping.has(item.id)} onPress={() => setEditingId(item.id)} />}
         ListHeaderComponent={header}
         ListEmptyComponent={
           <EmptyState
