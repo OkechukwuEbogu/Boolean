@@ -96,7 +96,7 @@ export default function PlaceDetailScreen({ navigation, route }) {
     image,
     loading: imageLoading,
     error: imageError,
-  } = usePlaceImage(latitude, longitude, destination);
+  } = usePlaceImage(latitude, longitude, destination, placeName);
 
   // Track whether the returned photograph actually loads.
   const [imageLoadFailed, setImageLoadFailed] = useState(false);

@@ -4,8 +4,9 @@ import useApiData from "./useApiData";
 
 import { getNearbyImages } from "../api/imageApi";
 import { findCity } from "../api/tripMapApi";
+import { pickImageForPlace } from "../utils/imageMatch";
 
-export default function usePlaceImage(lat, lon, destination) {
+export default function usePlaceImage(lat, lon, destination, placeName) {
   // Search for an image using the attraction's coordinates.
   const fetchPlaceImage = useCallback(async () => {
     // We need coordinates before searching for nearby images.
@@ -23,6 +24,10 @@ export default function usePlaceImage(lat, lon, destination) {
         radius: 1000,
       });
 
+      const nearbyMatch = pickImageForPlace(nearbyImages, placeName);
+      if (nearbyMatch) {
+        return nearbyMatch;
+      }
       if (nearbyImages.length > 0) {
         return nearbyImages[0];
       }
@@ -30,7 +35,7 @@ export default function usePlaceImage(lat, lon, destination) {
       lastError = err;
     }
 
-    // Search level 2: Expand the search to 10 km.
+    // Search level 2: Expand to 10 km, keeping only photos that match the place name.
     try {
       const widerImages = await getNearbyImages({
         lat,
@@ -38,8 +43,9 @@ export default function usePlaceImage(lat, lon, destination) {
         radius: 10000,
       });
 
-      if (widerImages.length > 0) {
-        return widerImages[0];
+      const widerMatch = pickImageForPlace(widerImages, placeName);
+      if (widerMatch) {
+        return widerMatch;
       }
     } catch (err) {
       lastError = err;
@@ -58,8 +64,9 @@ export default function usePlaceImage(lat, lon, destination) {
             radius: 10000,
           });
 
-          if (cityImages.length > 0) {
-            return cityImages[0];
+          const cityMatch = pickImageForPlace(cityImages, placeName);
+          if (cityMatch) {
+            return cityMatch;
           }
         }
       } catch (err) {
@@ -74,7 +81,7 @@ export default function usePlaceImage(lat, lon, destination) {
 
     // No photographs were found in any of the searches.
     return null;
-  }, [lat, lon, destination]);
+  }, [lat, lon, destination, placeName]);
 
   // Reuse our existing hook for loading, error and data states.
   const { data, loading, error, refetch } = useApiData(fetchPlaceImage);

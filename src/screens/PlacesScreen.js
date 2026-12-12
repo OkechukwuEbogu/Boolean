@@ -49,6 +49,7 @@ function PlaceCard({ place, destination, onPress }) {
     latitude,
     longitude,
     destination,
+    place.name,
   );
 
   return (
