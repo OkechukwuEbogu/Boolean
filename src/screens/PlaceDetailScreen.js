@@ -6,6 +6,7 @@ import Header from "../components/Header";
 import BackLink from "../components/BackLink";
 import PrimaryButton from "../components/PrimaryButton";
 import AddToTripSheet from "../components/AddToTripSheet";
+import ErrorMessage from "../components/ErrorMessage";
 
 import usePlaces from "../hooks/usePlaces";
 import usePlaceImage from "../hooks/usePlaceImage";
@@ -46,7 +47,8 @@ export default function PlaceDetailScreen({ navigation, route }) {
   const destination = route.params?.destination ?? "";
 
   // Fetch details about the selected attraction.
-  const { placeDetails, loading, error, selectPlace } = usePlaces("");
+  const { placeDetails, loading, error, selectPlace, refetchPlaceDetails } =
+    usePlaces("");
 
   useEffect(() => {
     if (xid) {
@@ -121,7 +123,7 @@ export default function PlaceDetailScreen({ navigation, route }) {
         </View>
       )}
 
-      {error && <Text style={styles.error}>{error}</Text>}
+      {error && <ErrorMessage message={error} onRetry={refetchPlaceDetails} />}
 
       {!loading && !error && placeDetails && (
         <>

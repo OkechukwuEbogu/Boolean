@@ -76,6 +76,10 @@ export default function HomeScreen({ navigation }) {
       {/* SEARCH ERROR */}
       {error && <Text style={styles.error}>{error}</Text>}
 
+      {search.trim().length >= 2 && !loading && !error && suggestions.length === 0 && (
+        <Text style={styles.noResults}>No cities match "{search.trim()}".</Text>
+      )}
+
       {/* CITY SUGGESTIONS */}
       {suggestions.length > 0 && (
         <View style={styles.suggestionsContainer}>
@@ -160,6 +164,12 @@ const styles = StyleSheet.create({
   error: {
     ...typography.caption,
     color: colors.danger,
+    marginTop: spacing.sm,
+  },
+
+  noResults: {
+    ...typography.caption,
+    color: colors.textMuted,
     marginTop: spacing.sm,
   },
 

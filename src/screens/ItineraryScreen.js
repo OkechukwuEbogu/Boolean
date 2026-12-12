@@ -66,6 +66,7 @@ export default function ItineraryScreen({ navigation, route }) {
         forecast={toDailyForecast(weather.forecast, selectedDate)}
         loading={weather.loading}
         error={weather.error}
+        onRetry={weather.refetch}
       />
     </View>
   );

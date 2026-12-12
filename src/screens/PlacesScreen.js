@@ -114,6 +114,7 @@ export default function PlacesScreen({ navigation, route }) {
     weather,
     loading: weatherLoading,
     error: weatherError,
+    refetch: refetchWeather,
   } = useWeather(city?.lat, city?.lon);
 
   return (
@@ -152,7 +153,15 @@ export default function PlacesScreen({ navigation, route }) {
             <View style={styles.weather}>
               {weatherLoading && <ActivityIndicator color={colors.primary} />}
 
-              {weatherError && <Text style={styles.error}>{weatherError}</Text>}
+              {weatherError && (
+                <View>
+                  <Text style={styles.error}>{weatherError}</Text>
+
+                  <Pressable style={styles.retryButton} onPress={refetchWeather}>
+                    <Text style={styles.retryText}>Try Again</Text>
+                  </Pressable>
+                </View>
+              )}
 
               <WeatherChip weather={toCurrentWeather(weather)} />
             </View>

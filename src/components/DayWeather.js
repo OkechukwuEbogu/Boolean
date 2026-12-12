@@ -1,15 +1,22 @@
 import React from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
 import { colors, radius, spacing, typography } from '../theme';
 
-export default function DayWeather({ forecast, loading, error }) {
+export default function DayWeather({ forecast, loading, error, onRetry }) {
   let content;
   if (loading) {
     content = <ActivityIndicator size="small" color={colors.primary} />;
   } else if (error) {
-    content = <Text style={styles.message}>Forecast unavailable right now.</Text>;
+    content = (
+      <>
+        <Text style={styles.message}>Forecast unavailable right now.</Text>
+        <Pressable onPress={onRetry} hitSlop={8} accessibilityRole="button">
+          <Text style={styles.retry}>Try again</Text>
+        </Pressable>
+      </>
+    );
   } else if (!forecast) {
     content = <Text style={styles.message}>Forecast not available yet.</Text>;
   } else {
@@ -40,4 +47,5 @@ const styles = StyleSheet.create({
   },
   temps: { ...typography.bodyBold, color: colors.text },
   message: { ...typography.caption, color: colors.textMuted },
+  retry: { ...typography.label, color: colors.primary },
 });

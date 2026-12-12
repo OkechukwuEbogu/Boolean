@@ -18,11 +18,11 @@ export default function useCitySearch(query) {
     }
 
     let active = true;
+    setLoading(true);
 
     // Wait 500 milliseconds after typing stops.
     const timer = setTimeout(async () => {
       try {
-        setLoading(true);
         setError(null);
 
         const results = await searchCities(searchTerm);

@@ -9,7 +9,12 @@ export default function useDailyForecast(destination) {
     () => (destination?.trim() ? findCity(destination.trim()) : null),
     [destination]
   );
-  const { data: city, loading: cityLoading, error: cityError } = useApiData(fetchCity);
+  const {
+    data: city,
+    loading: cityLoading,
+    error: cityError,
+    refetch: refetchCity,
+  } = useApiData(fetchCity);
 
   const fetchForecast = useCallback(async () => {
     if (city?.lat == null || city?.lon == null) return null;
@@ -18,7 +23,14 @@ export default function useDailyForecast(destination) {
     });
     return response.data;
   }, [city]);
-  const { data, loading, error } = useApiData(fetchForecast);
+  const {
+    data,
+    loading,
+    error,
+    refetch: refetchForecast,
+  } = useApiData(fetchForecast);
 
-  return { forecast: data, loading: cityLoading || loading, error: cityError || error };
+  const refetch = () => (cityError ? refetchCity() : refetchForecast());
+
+  return { forecast: data, loading: cityLoading || loading, error: cityError || error, refetch };
 }
