@@ -1,7 +1,8 @@
-import React, { useCallback, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Animated,
+  Easing,
   FlatList,
   Image,
   Pressable,
@@ -27,18 +28,56 @@ import { toCurrentWeather } from "../utils/formatters";
 import { CATEGORIES, filterPlacesByCategory } from "../utils/placeCategories";
 import { colors, spacing, radius, typography } from "../theme";
 
-// Convert weather codes into readable descriptions.
-function getWeatherDescription(code) {
-  if (code === 0) return "Clear sky";
-  if ([1, 2, 3].includes(code)) return "Partly cloudy";
-  if ([45, 48].includes(code)) return "Foggy";
-  if ([51, 53, 55].includes(code)) return "Drizzle";
-  if ([61, 63, 65].includes(code)) return "Rain";
-  if ([71, 73, 75].includes(code)) return "Snow";
-  if ([80, 81, 82].includes(code)) return "Rain showers";
-  if ([95, 96, 99].includes(code)) return "Thunderstorm";
+// Animated airplane loading component.
+function PlaneLoader({ message }) {
+  const animatedValue = useRef(new Animated.Value(0)).current;
 
-  return "Weather information unavailable";
+  useEffect(() => {
+    // Move the airplane across the flight path and back.
+    const animation = Animated.loop(
+      Animated.sequence([
+        Animated.timing(animatedValue, {
+          toValue: 1,
+          duration: 1400,
+          easing: Easing.inOut(Easing.ease),
+          useNativeDriver: true,
+        }),
+        Animated.timing(animatedValue, {
+          toValue: 0,
+          duration: 1400,
+          easing: Easing.inOut(Easing.ease),
+          useNativeDriver: true,
+        }),
+      ]),
+    );
+
+    animation.start();
+
+    return () => animation.stop();
+  }, [animatedValue]);
+
+  const planeStyle = {
+    transform: [
+      {
+        translateX: animatedValue.interpolate({
+          inputRange: [0, 1],
+          outputRange: [0, 120],
+        }),
+      },
+    ],
+  };
+
+  return (
+    <View style={styles.planeLoader}>
+      <View style={styles.flightPath}>
+        <View style={styles.flightLine} />
+
+        <Animated.Text style={[styles.airplane, planeStyle]}>✈️</Animated.Text>
+      </View>
+
+      <Text style={styles.planeMessage}>{message}</Text>
+    </View>
+  );
 }
 
 // Reusable card for displaying an attraction.
@@ -105,7 +144,7 @@ function AnimatedPlaceCard({
 }) {
   const animatedValue = useRef(new Animated.Value(0)).current;
 
-  React.useEffect(() => {
+  useEffect(() => {
     animatedValue.setValue(0);
 
     const animation = Animated.timing(animatedValue, {
@@ -248,7 +287,16 @@ export default function PlacesScreen({ navigation, route }) {
               ))}
             </ScrollView>
 
-            {cityLoading && <ActivityIndicator color={colors.primary} />}
+            {/* AIRPLANE LOADING ANIMATION */}
+            {(cityLoading || placesLoading) && (
+              <PlaneLoader
+                message={
+                  cityLoading
+                    ? "Finding your destination..."
+                    : "Finding places to explore..."
+                }
+              />
+            )}
 
             {cityError && (
               <View>
@@ -263,8 +311,6 @@ export default function PlacesScreen({ navigation, route }) {
                 </Pressable>
               </View>
             )}
-
-            {placesLoading && <ActivityIndicator color={colors.primary} />}
 
             {placesError && (
               <View>
@@ -311,6 +357,37 @@ export default function PlacesScreen({ navigation, route }) {
 }
 
 const styles = StyleSheet.create({
+  // Airplane loading animation.
+  planeLoader: {
+    alignItems: "center",
+    paddingVertical: spacing.lg,
+    marginBottom: spacing.md,
+  },
+  flightPath: {
+    width: 150,
+    height: 38,
+    justifyContent: "center",
+  },
+  flightLine: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    height: 1,
+    borderBottomWidth: 1,
+    borderStyle: "dashed",
+    borderColor: colors.border,
+  },
+  airplane: {
+    position: "absolute",
+    left: 0,
+    fontSize: 26,
+  },
+  planeMessage: {
+    ...typography.caption,
+    color: colors.textMuted,
+    marginTop: spacing.sm,
+  },
+
   chips: {
     marginHorizontal: -spacing.screen,
     marginBottom: spacing.md,
