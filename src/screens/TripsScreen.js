@@ -1,5 +1,6 @@
-import React from "react";
-import { Alert, FlatList, StyleSheet, Text } from "react-native";
+import React, { useCallback, useRef } from "react";
+import { Alert, Animated, FlatList, StyleSheet, Text } from "react-native";
+import { useFocusEffect } from "@react-navigation/native";
 
 import Screen from "../components/Screen";
 import Header from "../components/Header";
@@ -9,20 +10,67 @@ import TripCard from "../components/TripCard";
 import useTrips from "../hooks/useTrips";
 import { colors, spacing, typography } from "../theme";
 
+// Animated wrapper for each trip card.
+function AnimatedTripCard({ trip, onPress, onDelete, index, animationKey }) {
+  const animatedValue = useRef(new Animated.Value(0)).current;
+
+  // Restart the animation whenever the screen is opened.
+  React.useEffect(() => {
+    animatedValue.setValue(0);
+
+    const animation = Animated.timing(animatedValue, {
+      toValue: 1,
+      duration: 400,
+      delay: Math.min(index * 100, 400),
+      useNativeDriver: true,
+    });
+
+    animation.start();
+
+    return () => animation.stop();
+  }, [animatedValue, index, animationKey]);
+
+  const animatedStyle = {
+    opacity: animatedValue,
+    transform: [
+      {
+        translateY: animatedValue.interpolate({
+          inputRange: [0, 1],
+          outputRange: [18, 0],
+        }),
+      },
+    ],
+  };
+
+  return (
+    <Animated.View style={animatedStyle}>
+      <TripCard trip={trip} onPress={onPress} onDelete={onDelete} />
+    </Animated.View>
+  );
+}
+
 export default function TripsScreen({ navigation }) {
   const { trips, deleteTrip } = useTrips();
 
-  const openTripSetup = () => navigation.navigate("TripSetup");
+  // Changing this value restarts every card animation.
+  const [animationKey, setAnimationKey] = React.useState(0);
+
+  useFocusEffect(
+    useCallback(() => {
+      setAnimationKey((previousKey) => previousKey + 1);
+    }, []),
+  );
+
+  const openTripSetup = () => {
+    navigation.navigate("TripSetup");
+  };
 
   const confirmDelete = (trip) => {
     Alert.alert(
       "Delete trip",
       `Are you sure you want to delete "${trip.name}"? This will also delete its itinerary.`,
       [
-        {
-          text: "Cancel",
-          style: "cancel",
-        },
+        { text: "Cancel", style: "cancel" },
         {
           text: "Delete",
           style: "destructive",
@@ -37,9 +85,11 @@ export default function TripsScreen({ navigation }) {
       <Header onActionPress={openTripSetup} />
 
       <Text style={styles.eyebrow}>Your travel journal</Text>
+
       <Text style={styles.title}>
         My trips<Text style={styles.dot}>.</Text>
       </Text>
+
       <Text style={styles.subtitle}>A collection of adventures to come.</Text>
 
       <PrimaryButton
@@ -56,11 +106,15 @@ export default function TripsScreen({ navigation }) {
       <FlatList
         data={trips}
         keyExtractor={(trip) => trip.id}
-        renderItem={({ item }) => (
-          <TripCard
+        renderItem={({ item, index }) => (
+          <AnimatedTripCard
             trip={item}
+            index={index}
+            animationKey={animationKey}
             onPress={() =>
-              navigation.navigate("Itinerary", { tripId: item.id })
+              navigation.navigate("Itinerary", {
+                tripId: item.id,
+              })
             }
             onDelete={() => confirmDelete(item)}
           />
@@ -87,22 +141,33 @@ export default function TripsScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  screen: { paddingBottom: 0 },
-  list: { paddingBottom: spacing.xl },
+  screen: {
+    paddingBottom: 0,
+  },
+  list: {
+    paddingBottom: spacing.xl,
+  },
   eyebrow: {
     ...typography.eyebrow,
     color: colors.textMuted,
     marginBottom: spacing.sm,
   },
-  title: { ...typography.display, color: colors.text },
-  dot: { color: colors.primary },
+  title: {
+    ...typography.display,
+    color: colors.text,
+  },
+  dot: {
+    color: colors.primary,
+  },
   subtitle: {
     ...typography.body,
     color: colors.textMuted,
     marginTop: spacing.sm,
     marginBottom: spacing.xl,
   },
-  button: { marginBottom: spacing.xl },
+  button: {
+    marginBottom: spacing.xl,
+  },
   note: {
     ...typography.caption,
     color: colors.textLight,
