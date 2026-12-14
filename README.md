@@ -202,8 +202,6 @@ The wireframes and navigation flow diagram are in the [project proposal](docs/pr
 
 ### App screenshots
 
-Add screenshots to a `screenshots/` folder and update the file names below.
-
 | Home / Explore | Places List | Place Detail | My Trips |
 | --- | --- | --- | --- |
 | ![Home](screenshots/home.png) | ![Places List](screenshots/places-list.png) | ![Place Detail](screenshots/place-detail.png) | ![My Trips](screenshots/my-trips.png) |
