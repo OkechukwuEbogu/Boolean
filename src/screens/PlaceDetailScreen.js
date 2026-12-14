@@ -1,5 +1,13 @@
-import React, { useEffect, useState } from "react";
-import { ActivityIndicator, Image, StyleSheet, Text, View } from "react-native";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import {
+  ActivityIndicator,
+  Animated,
+  Image,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+import { useFocusEffect } from "@react-navigation/native";
 
 import Screen from "../components/Screen";
 import Header from "../components/Header";
@@ -45,6 +53,38 @@ export default function PlaceDetailScreen({ navigation, route }) {
   const xid = route.params?.xid;
   const placeName = route.params?.placeName ?? "Unknown place";
   const destination = route.params?.destination ?? "";
+
+  // Animation value for the detail screen.
+  const animatedValue = useRef(new Animated.Value(0)).current;
+
+  // Replay the animation whenever this screen receives focus.
+  useFocusEffect(
+    useCallback(() => {
+      animatedValue.setValue(0);
+
+      const animation = Animated.timing(animatedValue, {
+        toValue: 1,
+        duration: 400,
+        useNativeDriver: true,
+      });
+
+      animation.start();
+
+      return () => animation.stop();
+    }, [animatedValue]),
+  );
+
+  const animatedStyle = {
+    opacity: animatedValue,
+    transform: [
+      {
+        translateY: animatedValue.interpolate({
+          inputRange: [0, 1],
+          outputRange: [18, 0],
+        }),
+      },
+    ],
+  };
 
   // Fetch details about the selected attraction.
   const { placeDetails, loading, error, selectPlace, refetchPlaceDetails } =
@@ -108,92 +148,98 @@ export default function PlaceDetailScreen({ navigation, route }) {
 
   return (
     <Screen>
-      <Header />
+      <Animated.View style={animatedStyle}>
+        <Header />
 
-      <BackLink label="Back to places" onPress={() => navigation.goBack()} />
+        <BackLink label="Back to places" onPress={() => navigation.goBack()} />
 
-      <Text style={styles.eyebrow}>{destination || "Place details"}</Text>
+        <Text style={styles.eyebrow}>{destination || "Place details"}</Text>
 
-      <Text style={styles.title}>{name}</Text>
+        <Text style={styles.title}>{name}</Text>
 
-      {loading && (
-        <View style={styles.statusContainer}>
-          <ActivityIndicator color={colors.primary} size="large" />
-          <Text style={styles.mutedText}>Loading place details...</Text>
-        </View>
-      )}
+        {loading && (
+          <View style={styles.statusContainer}>
+            <ActivityIndicator color={colors.primary} size="large" />
+            <Text style={styles.mutedText}>Loading place details...</Text>
+          </View>
+        )}
 
-      {error && <ErrorMessage message={error} onRetry={refetchPlaceDetails} />}
+        {error && (
+          <ErrorMessage message={error} onRetry={refetchPlaceDetails} />
+        )}
 
-      {!loading && !error && placeDetails && (
-        <>
-          {/* PHOTOGRAPH SECTION */}
+        {!loading && !error && placeDetails && (
+          <>
+            {/* PHOTOGRAPH SECTION */}
 
-          {imageLoading && (
-            <View style={styles.imagePlaceholder}>
-              <ActivityIndicator color={colors.primary} />
-              <Text style={styles.placeholderText}>
-                Finding a photograph...
+            {imageLoading && (
+              <View style={styles.imagePlaceholder}>
+                <ActivityIndicator color={colors.primary} />
+                <Text style={styles.placeholderText}>
+                  Finding a photograph...
+                </Text>
+              </View>
+            )}
+
+            {!imageLoading && image?.url && !imageLoadFailed && (
+              <Image
+                source={{ uri: image.url }}
+                style={styles.placeImage}
+                resizeMode="cover"
+                onError={() => setImageLoadFailed(true)}
+              />
+            )}
+
+            {!imageLoading && (!image?.url || imageLoadFailed) && (
+              <View style={styles.imagePlaceholder}>
+                <Text style={styles.placeholderText}>
+                  No photograph available for this place.
+                </Text>
+              </View>
+            )}
+
+            {/* PHOTOGRAPH ATTRIBUTION */}
+
+            {!imageLoading && image?.url && !imageLoadFailed && (
+              <View style={styles.attribution}>
+                <Text style={styles.attributionText}>
+                  Photo: {image.artist}
+                </Text>
+                <Text style={styles.attributionText}>
+                  Licence: {image.license}
+                </Text>
+              </View>
+            )}
+
+            {imageError && (
+              <Text style={styles.mutedText}>
+                We couldn't retrieve a photograph right now.
               </Text>
-            </View>
-          )}
+            )}
 
-          {!imageLoading && image?.url && !imageLoadFailed && (
-            <Image
-              source={{ uri: image.url }}
-              style={styles.placeImage}
-              resizeMode="cover"
-              onError={() => setImageLoadFailed(true)}
+            <Text style={styles.category}>{categories}</Text>
+
+            <PrimaryButton
+              title="Add to trip"
+              icon="add"
+              onPress={() => setSheetVisible(true)}
+              style={styles.addButton}
             />
-          )}
 
-          {!imageLoading && (!image?.url || imageLoadFailed) && (
-            <View style={styles.imagePlaceholder}>
-              <Text style={styles.placeholderText}>
-                No photograph available for this place.
-              </Text>
-            </View>
-          )}
+            <Text style={styles.sectionTitle}>About this place</Text>
 
-          {/* PHOTOGRAPH ATTRIBUTION */}
+            <Text style={styles.description}>{description}</Text>
 
-          {!imageLoading && image?.url && !imageLoadFailed && (
-            <View style={styles.attribution}>
-              <Text style={styles.attributionText}>Photo: {image.artist}</Text>
-              <Text style={styles.attributionText}>
-                Licence: {image.license}
-              </Text>
-            </View>
-          )}
+            {latitude != null && longitude != null && (
+              <View style={styles.infoCard}>
+                <Text style={styles.sectionTitle}>Address</Text>
 
-          {imageError && (
-            <Text style={styles.mutedText}>
-              We couldn't retrieve a photograph right now.
-            </Text>
-          )}
-
-          <Text style={styles.category}>{categories}</Text>
-
-          <PrimaryButton
-            title="Add to trip"
-            icon="add"
-            onPress={() => setSheetVisible(true)}
-            style={styles.addButton}
-          />
-
-          <Text style={styles.sectionTitle}>About this place</Text>
-
-          <Text style={styles.description}>{description}</Text>
-
-          {latitude != null && longitude != null && (
-            <View style={styles.infoCard}>
-              <Text style={styles.sectionTitle}>Address</Text>
-
-              <Text style={styles.infoText}>{address}</Text>
-            </View>
-          )}
-        </>
-      )}
+                <Text style={styles.infoText}>{address}</Text>
+              </View>
+            )}
+          </>
+        )}
+      </Animated.View>
 
       <AddToTripSheet
         visible={sheetVisible}
@@ -212,20 +258,17 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
     marginBottom: spacing.sm,
   },
-
   title: {
     ...typography.display,
     color: colors.text,
     marginBottom: spacing.md,
   },
-
   placeImage: {
     width: "100%",
     height: 230,
     borderRadius: radius.lg,
     marginBottom: spacing.sm,
   },
-
   imagePlaceholder: {
     width: "100%",
     height: 180,
@@ -236,46 +279,38 @@ const styles = StyleSheet.create({
     padding: spacing.lg,
     marginBottom: spacing.sm,
   },
-
   placeholderText: {
     ...typography.body,
     color: colors.textMuted,
     textAlign: "center",
     marginTop: spacing.sm,
   },
-
   attribution: {
     marginBottom: spacing.lg,
   },
-
   attributionText: {
     ...typography.caption,
     color: colors.textLight,
   },
-
   category: {
     ...typography.caption,
     color: colors.primary,
     textTransform: "capitalize",
     marginBottom: spacing.lg,
   },
-
   addButton: {
     marginBottom: spacing.xl,
   },
-
   sectionTitle: {
     ...typography.subtitle,
     color: colors.text,
     marginBottom: spacing.sm,
   },
-
   description: {
     ...typography.body,
     color: colors.textMuted,
     marginBottom: spacing.xl,
   },
-
   infoCard: {
     backgroundColor: colors.surface,
     borderWidth: 1,
@@ -284,24 +319,20 @@ const styles = StyleSheet.create({
     padding: spacing.lg,
     marginTop: spacing.md,
   },
-
   infoText: {
     ...typography.body,
     color: colors.textMuted,
     marginTop: spacing.xs,
   },
-
   statusContainer: {
     alignItems: "center",
     paddingVertical: spacing.xl,
   },
-
   mutedText: {
     ...typography.body,
     color: colors.textMuted,
     marginTop: spacing.md,
   },
-
   error: {
     ...typography.body,
     color: colors.danger,
