@@ -1,9 +1,10 @@
 export const ACTIONS = {
-  CREATE_TRIP: 'CREATE_TRIP',
-  ADD_PLACE: 'ADD_PLACE',
-  SCHEDULE_PLACE: 'SCHEDULE_PLACE',
-  MOVE_PLACE: 'MOVE_PLACE',
-  REMOVE_PLACE: 'REMOVE_PLACE',
+  CREATE_TRIP: "CREATE_TRIP",
+  DELETE_TRIP: "DELETE_TRIP",
+  ADD_PLACE: "ADD_PLACE",
+  SCHEDULE_PLACE: "SCHEDULE_PLACE",
+  MOVE_PLACE: "MOVE_PLACE",
+  REMOVE_PLACE: "REMOVE_PLACE",
 };
 
 export const initialState = { trips: [] };
@@ -19,7 +20,7 @@ function updateStops(state, tripId, update) {
   return {
     ...state,
     trips: state.trips.map((trip) =>
-      trip.id === tripId ? { ...trip, stops: update(trip) } : trip
+      trip.id === tripId ? { ...trip, stops: update(trip) } : trip,
     ),
   };
 }
@@ -30,7 +31,7 @@ function moveStop(state, { tripId, stopId, direction }) {
   if (!stop) return state;
 
   const dayStops = getDayStops(trip, stop.day);
-  const offset = direction === 'up' ? -1 : 1;
+  const offset = direction === "up" ? -1 : 1;
   const other = dayStops[dayStops.indexOf(stop) + offset];
   if (!other) return state;
 
@@ -40,14 +41,23 @@ function moveStop(state, { tripId, stopId, direction }) {
       if (s === stop) return { ...other, startTime: stop.startTime };
       if (s === other) return { ...stop, startTime: other.startTime };
       return s;
-    })
+    }),
   );
 }
 
 export default function tripReducer(state, action) {
   switch (action.type) {
     case ACTIONS.CREATE_TRIP:
-      return { ...state, trips: [...state.trips, { ...action.payload, stops: [] }] };
+      return {
+        ...state,
+        trips: [...state.trips, { ...action.payload, stops: [] }],
+      };
+
+    case ACTIONS.DELETE_TRIP:
+      return {
+        ...state,
+        trips: state.trips.filter((trip) => trip.id !== action.payload.tripId),
+      };
 
     case ACTIONS.ADD_PLACE: {
       const { tripId, stop } = action.payload;
@@ -57,7 +67,7 @@ export default function tripReducer(state, action) {
     case ACTIONS.SCHEDULE_PLACE: {
       const { tripId, stopId, ...changes } = action.payload;
       return updateStops(state, tripId, (trip) =>
-        trip.stops.map((s) => (s.id === stopId ? { ...s, ...changes } : s))
+        trip.stops.map((s) => (s.id === stopId ? { ...s, ...changes } : s)),
       );
     }
 
@@ -66,7 +76,9 @@ export default function tripReducer(state, action) {
 
     case ACTIONS.REMOVE_PLACE: {
       const { tripId, stopId } = action.payload;
-      return updateStops(state, tripId, (trip) => trip.stops.filter((s) => s.id !== stopId));
+      return updateStops(state, tripId, (trip) =>
+        trip.stops.filter((s) => s.id !== stopId),
+      );
     }
 
     default:
