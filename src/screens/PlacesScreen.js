@@ -1,6 +1,7 @@
-import React, { useState } from "react";
+import React, { useCallback, useRef, useState } from "react";
 import {
   ActivityIndicator,
+  Animated,
   FlatList,
   Image,
   Pressable,
@@ -10,6 +11,7 @@ import {
   Text,
   View,
 } from "react-native";
+import { useFocusEffect } from "@react-navigation/native";
 
 import Screen from "../components/Screen";
 import Header from "../components/Header";
@@ -93,6 +95,50 @@ function PlaceCard({ place, destination, onPress }) {
   );
 }
 
+// Animated wrapper for each attraction card.
+function AnimatedPlaceCard({
+  place,
+  destination,
+  onPress,
+  index,
+  animationKey,
+}) {
+  const animatedValue = useRef(new Animated.Value(0)).current;
+
+  React.useEffect(() => {
+    animatedValue.setValue(0);
+
+    const animation = Animated.timing(animatedValue, {
+      toValue: 1,
+      duration: 400,
+      delay: Math.min(index * 100, 400),
+      useNativeDriver: true,
+    });
+
+    animation.start();
+
+    return () => animation.stop();
+  }, [animatedValue, index, animationKey]);
+
+  const animatedStyle = {
+    opacity: animatedValue,
+    transform: [
+      {
+        translateY: animatedValue.interpolate({
+          inputRange: [0, 1],
+          outputRange: [18, 0],
+        }),
+      },
+    ],
+  };
+
+  return (
+    <Animated.View style={animatedStyle}>
+      <PlaceCard place={place} destination={destination} onPress={onPress} />
+    </Animated.View>
+  );
+}
+
 export default function PlacesScreen({ navigation, route }) {
   const destination = route.params?.destination ?? "Unknown";
 
@@ -102,6 +148,16 @@ export default function PlacesScreen({ navigation, route }) {
   const searchDestination = destination === "Unknown" ? "" : destination;
 
   const [category, setCategory] = useState(route.params?.category ?? "all");
+
+  // Change this value to restart the card animations.
+  const [animationKey, setAnimationKey] = useState(0);
+
+  // Replay animations whenever this screen receives focus.
+  useFocusEffect(
+    useCallback(() => {
+      setAnimationKey((previousKey) => previousKey + 1);
+    }, []),
+  );
 
   // Fetch the selected city and its nearby attractions.
   const {
@@ -133,11 +189,8 @@ export default function PlacesScreen({ navigation, route }) {
       <BackLink label="Explore" onPress={() => navigation.goBack()} />
 
       <FlatList
-        // Supply the places to display.
         data={visiblePlaces}
-        // Give each place a unique key.
         keyExtractor={(item) => item.xid}
-        // Enable pull-to-refresh.
         refreshControl={
           <RefreshControl
             refreshing={placesLoading}
@@ -145,7 +198,6 @@ export default function PlacesScreen({ navigation, route }) {
             tintColor={colors.primary}
           />
         }
-        // Display the destination and weather above the list.
         ListHeaderComponent={
           <View>
             <Text style={styles.eyebrow}>
@@ -166,7 +218,10 @@ export default function PlacesScreen({ navigation, route }) {
                 <View>
                   <Text style={styles.error}>{weatherError}</Text>
 
-                  <Pressable style={styles.retryButton} onPress={refetchWeather}>
+                  <Pressable
+                    style={styles.retryButton}
+                    onPress={refetchWeather}
+                  >
                     <Text style={styles.retryText}>Try Again</Text>
                   </Pressable>
                 </View>
@@ -226,11 +281,12 @@ export default function PlacesScreen({ navigation, route }) {
             )}
           </View>
         }
-        // Render each attraction.
-        renderItem={({ item: place }) => (
-          <PlaceCard
+        renderItem={({ item: place, index }) => (
+          <AnimatedPlaceCard
             place={place}
             destination={destination}
+            index={index}
+            animationKey={animationKey}
             onPress={() =>
               navigation.navigate("PlaceDetail", {
                 xid: place.xid,
@@ -240,7 +296,6 @@ export default function PlacesScreen({ navigation, route }) {
             }
           />
         )}
-        // Display a message when no places are available.
         ListEmptyComponent={
           !cityLoading && !placesLoading && !cityError && !placesError ? (
             <Text style={styles.mutedText}>
@@ -261,52 +316,45 @@ const styles = StyleSheet.create({
     marginBottom: spacing.md,
     flexGrow: 0,
   },
-  chipsContent: { paddingHorizontal: spacing.screen },
-
+  chipsContent: {
+    paddingHorizontal: spacing.screen,
+  },
   eyebrow: {
     ...typography.eyebrow,
     color: colors.textMuted,
     marginBottom: spacing.sm,
   },
-
   title: {
     ...typography.display,
     color: colors.text,
   },
-
   dot: {
     color: colors.primary,
   },
-
   subtitle: {
     ...typography.body,
     color: colors.textMuted,
     marginTop: spacing.sm,
     marginBottom: spacing.xl,
   },
-
   weather: {
     marginBottom: spacing.xl,
   },
-
   sectionTitle: {
     ...typography.subtitle,
     color: colors.text,
     marginBottom: spacing.md,
   },
-
   temperature: {
     fontFamily: "DMSerifDisplay_400Regular",
     fontSize: 38,
     color: colors.text,
     marginTop: spacing.sm,
   },
-
   weatherDescription: {
     ...typography.body,
     color: colors.textMuted,
   },
-
   placeCard: {
     backgroundColor: colors.surface,
     borderRadius: radius.md,
@@ -315,12 +363,10 @@ const styles = StyleSheet.create({
     marginBottom: spacing.md,
     overflow: "hidden",
   },
-
   placeImage: {
     width: "100%",
     height: 180,
   },
-
   imagePlaceholder: {
     width: "100%",
     height: 180,
@@ -328,29 +374,24 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-
   placeInfo: {
     padding: spacing.lg,
   },
-
   placeName: {
     ...typography.bodyBold,
     color: colors.text,
   },
-
   placeCategory: {
     ...typography.caption,
     color: colors.textMuted,
     marginTop: spacing.xs,
     textTransform: "capitalize",
   },
-
   distance: {
     ...typography.caption,
     color: colors.textLight,
     marginTop: spacing.xs,
   },
-
   arrow: {
     position: "absolute",
     right: spacing.lg,
@@ -358,18 +399,15 @@ const styles = StyleSheet.create({
     fontSize: 24,
     color: colors.primary,
   },
-
   error: {
     ...typography.caption,
     color: colors.danger,
     marginBottom: spacing.md,
   },
-
   mutedText: {
     ...typography.caption,
     color: colors.textMuted,
   },
-
   retryButton: {
     backgroundColor: colors.primary,
     padding: spacing.sm,
@@ -377,7 +415,6 @@ const styles = StyleSheet.create({
     alignSelf: "flex-start",
     marginBottom: spacing.md,
   },
-
   retryText: {
     color: colors.surface,
     ...typography.caption,
